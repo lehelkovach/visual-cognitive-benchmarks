@@ -126,7 +126,7 @@ class Continuity(Nearest):
             if stimulus.learn:
                 self.n[k] += 1
                 self.w[k] = unit(self.w[k] + (x - self.w[k]) / self.n[k])
-            return Response(k, float(self.w[k] @ x), k)
+            return Response(k, 1.0, k)         # as sure as it can be
         taken = {self.of[t] for t in stimulus.visible if t in self.of}
         like = np.array(self.w) @ x if self.w else np.empty(0)
         for k in np.argsort(-like):            # the likest thing that is not in view already
@@ -136,17 +136,29 @@ class Continuity(Nearest):
                     self.n[k] += 1
                     self.w[k] = unit(self.w[k] + (x - self.w[k]) / self.n[k])
                 return Response(int(k), float(like[k]), int(k))
-        best = int(like.argmax()) if len(like) else None
+        free = [int(k) for k in np.argsort(-like) if int(k) not in taken]
+        best = free[0] if free else None       # the likest that it could be at all
+        most = float(like[best]) if free else -1.0
         if not stimulus.learn:
-            return Response(None, float(like.max()) if len(like) else -1.0, best)
+            return Response(None, most, best)
         self.w.append(x.copy())
         self.n.append(1)
         self.of[stimulus.track] = len(self.w) - 1
-        return Response(len(self.w) - 1, float(like.max()) if len(like) else -1.0, best)
+        return Response(len(self.w) - 1, most, best)
 
     def snapshot(self) -> str:
         return json.dumps({"w": [x.tolist() for x in self.w], "n": self.n}, allow_nan=False)
 
 
+def _bayes(sure: float = 0.6) -> Any:
+    from vcb.bayes import Bayes
+    return Bayes(sure)
+
+
+def _bayes_flat(sure: float = 0.6) -> Any:
+    from vcb.bayes import Bayes
+    return Bayes(sure, follows=False)
+
+
 BASELINES = {"nearest": Nearest, "always-same": AlwaysSame, "always-new": AlwaysNew,
-             "continuity": Continuity}
+             "continuity": Continuity, "bayes": _bayes, "bayes-flat": _bayes_flat}

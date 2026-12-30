@@ -43,6 +43,10 @@ from them. `status`: `ok`; `abstain` if you cannot tell (it is counted apart fro
 wrong, and on the block that cannot be told it is the right answer); `unsupported` if you
 do not take this kind of stimulus; `failed` if something broke.
 
+`belief`, if you hold chances: a dict from each of your tokens to the chance that this is
+it, with the key `None` for the chance that it is a new one. They are scored as chances
+(Brier, log loss, calibration), which no bar can flatter.
+
 For pictures, `extra["things"]` is a list of `{"box": [...], "token": ..., "unsure": bool}`.
 For boxes, `extra["tracks"]` is your track number for each box, in order.
 

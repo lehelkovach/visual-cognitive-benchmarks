@@ -29,7 +29,7 @@ from typing import Any
 import numpy as np
 
 from vcb.core import Stimulus, System
-from vcb.metrics import auroc, bar_at, interval, passed
+from vcb.metrics import auroc, bar_at, brier, calibrated, interval, log_loss, miscalibration, passed
 from vcb.results import row
 
 VERSION = 1
@@ -51,6 +51,7 @@ class Trial:
     evidence: float        # how much the system held it to be A, whatever it then said
     truth: str
     kept: bool             # afterwards, is A still known as itself
+    p: float | None = None  # the chance it gave to "the same", if it holds chances
 
     @property
     def cell(self) -> str:
@@ -97,14 +98,17 @@ def trial(system: System, seed: int, who: str, look: str, path: str, like: str,
         raise ValueError(f"{system.name} does not take tests on vectors")
     answer = ("unsure" if asked.status == "abstain"
               else "same" if asked.token is not None and asked.token == home else "different")
-    if asked.score is None:
+    p = None if asked.belief is None else float(asked.belief.get(home, 0.0))
+    if p is not None:
+        evidence = p
+    elif asked.score is None:
         evidence = {"same": 1.0, "unsure": 0.0, "different": -1.0}[answer]
     else:
         evidence = float(asked.score) if asked.best == home else -1.0
     system.observe(Stimulus("vector", shown, track=track, visible=visible))    # now it may learn
     system.observe(Stimulus("gap", GAP))
     kept = system.observe(Stimulus("vector", view(a), learn=False)).token == home
-    return Trial(who, look, path, like, answer, evidence, who, kept)
+    return Trial(who, look, path, like, answer, evidence, who, kept, p)
 
 
 def run(system: System, seeds: int = 100, first: int = 0,
@@ -173,6 +177,32 @@ def score(system: str, got: dict[str, list[Trial]], mode: str = "vector") -> lis
                  passed(evidence(odd, "different"), bar))):
             rows.append(row("identity-under-change", VERSION, system, name, value, mode=mode,
                             n=len(odd)))
+    # Chances. As it answered: same 1, different 0, could not tell a half. From its evidence:
+    # turned into chances on the even seeds, scored on the odd. And its own, if it gives them.
+    said = {"same": 1.0, "unsure": 0.5, "different": 0.0}
+
+    def truth(trials: list[Trial]) -> np.ndarray:
+        return np.array([t.truth == "same" for t in trials], dtype=float)
+
+    def one(name: str, value: float, n: int, condition: str | None = None) -> None:
+        rows.append(row("identity-under-change", VERSION, system, name, value, mode=mode,
+                        condition=condition, n=n))
+
+    one("Brier, as it answered (0 perfect, 0.25 knows nothing)",
+        brier(np.array([said[t.answer] for t in asked]), truth(asked)), len(asked))
+    if odd:
+        fitted = calibrated(np.array([t.evidence for t in even]), truth(even),
+                            np.array([t.evidence for t in odd]))
+        one("Brier of its evidence, turned into chances on other seeds",
+            brier(fitted, truth(odd)), len(odd))
+    for block, name in ((asked, None), (cannot, "cannot be told")):
+        if all(t.p is not None for t in block):
+            mine = np.array([t.p for t in block])
+            one("Brier of the chances it gave", brier(mine, truth(block)), len(block), name)
+            one("log loss of the chances it gave", log_loss(mine, truth(block)), len(block), name)
+            if name is None:
+                one("how far its chances are from what came true (0 perfect)",
+                    miscalibration(mine, truth(block)), len(block))
     add("said it could not tell", _by_seed(cannot, 2, lambda t: t.answer == "unsure"),
         "cannot be told")
     add("said same", _by_seed(cannot, 2, lambda t: t.answer == "same"), "cannot be told")

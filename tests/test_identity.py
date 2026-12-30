@@ -128,3 +128,18 @@ def test_a_sweep_hands_each_bar_to_the_system_and_seeds_can_start_anywhere(capsy
     assert main(["sweep", "--systems", "nearest", "--bars", "0.5,0.9", "--seeds", "4"]) == 0
     shown = capsys.readouterr().out
     assert "0.50" in shown and "0.90" in shown and "merged" in shown
+
+
+def test_chances_are_reported_for_a_system_that_gives_them_and_made_for_one_that_does_not() -> None:
+    from vcb.core import load_system
+
+    plain = identity.score("n", identity.run(Nearest(0.75), 10))
+    holds = identity.score("b", identity.run(load_system("bayes"), 10))
+    assert 0.0 < _value(plain, "Brier, as it answered") < 0.25
+    assert 0.0 < _value(plain, "Brier of its evidence") < 0.25
+    assert not [r for r in plain if r["metric"].startswith("Brier of the chances")]
+    assert 0.0 < _value(holds, "Brier of the chances it gave") < 0.15
+    assert _value(holds, "said it could not tell") > 0.05
+    assert _value(holds, "Brier of the chances it gave", "cannot be told") > 0.25
+    told = identity.score("c", identity.run(Continuity(0.75), 10))
+    assert _value(told, "evidence parts") > _value(plain, "evidence parts")

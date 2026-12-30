@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0 (2026-12-31)
+
+- Chances. An answer may carry `belief`: for each individual the system knows, the chance
+  that this is it, and the chance that it is a new one. Identity under change then also
+  reports the Brier score, the log loss and the calibration error of those chances. For
+  every system, with chances or without, it reports the Brier score of its answers (could
+  not tell counts as a half) and of its evidence turned into chances on other seeds.
+- `bayes` and `bayes-flat` (`vcb/bayes.py`): a reference observer that holds chances by
+  Bayes' rule over who this is, with and without believing the tracks it is told. Its
+  priors are written down and not fitted to any test.
+- The `continuity` baseline now reports what it knows as evidence (sure on a track; not the
+  one that is in view elsewhere), so its evidence measure rises from 0.92 to 0.98. Its
+  answers are unchanged.
+
 ## 0.2.0 (2026-12-30)
 
 - MIT licence.

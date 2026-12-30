@@ -43,6 +43,9 @@ class Response:
     best: Hashable | None = None          # the likest remembered individual, taken or not
     status: str = "ok"
     extra: dict[str, Any] = field(default_factory=dict)
+    # If the system holds chances and not only an answer: for each of its individuals the
+    # chance that this is it, and under the key None the chance that it is a new one.
+    belief: dict[Hashable | None, float] | None = None
 
 
 class System(Protocol):
