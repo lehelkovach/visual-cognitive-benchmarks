@@ -1,0 +1,127 @@
+{
+  "bar": 0.75,
+  "engine": "ofl",
+  "memory": {
+    "changed": 12,
+    "delayed_pair": 7,
+    "distinct": 7,
+    "false_far": 0,
+    "false_near": 11
+  },
+  "motion": {
+    "control": {
+      "1x0": 12,
+      "1x12": 12,
+      "1x18": 0,
+      "1x4": 12,
+      "2x0": 12,
+      "2x12": 12,
+      "2x18": 0,
+      "2x4": 12,
+      "4x0": 12,
+      "4x12": 12,
+      "4x18": 0,
+      "4x4": 12
+    }
+  },
+  "old_responses": {
+    "1": [
+      12,
+      10,
+      0
+    ],
+    "2": [
+      12,
+      10,
+      0
+    ],
+    "4": [
+      12,
+      11,
+      0
+    ],
+    "8": [
+      12,
+      9,
+      0
+    ]
+  },
+  "recovery": [
+    0,
+    0,
+    0,
+    null,
+    0,
+    null,
+    0,
+    null,
+    0,
+    null,
+    0,
+    null
+  ],
+  "savings": [
+    {
+      "first": 3,
+      "original": false,
+      "relearn": 5
+    },
+    {
+      "first": 3,
+      "original": false,
+      "relearn": 5
+    },
+    {
+      "first": 3,
+      "original": false,
+      "relearn": 4
+    },
+    {
+      "first": 3,
+      "original": false,
+      "relearn": 4
+    },
+    {
+      "first": 3,
+      "original": false,
+      "relearn": 5
+    },
+    {
+      "first": 3,
+      "original": false,
+      "relearn": 5
+    },
+    {
+      "first": 3,
+      "original": false,
+      "relearn": 4
+    },
+    {
+      "first": 3,
+      "original": false,
+      "relearn": 4
+    },
+    {
+      "first": 3,
+      "original": false,
+      "relearn": 4
+    },
+    {
+      "first": 3,
+      "original": false,
+      "relearn": 5
+    },
+    {
+      "first": 3,
+      "original": false,
+      "relearn": 5
+    },
+    {
+      "first": 3,
+      "original": false,
+      "relearn": 5
+    }
+  ],
+  "seeds": 12,
+  "version": 1
+}

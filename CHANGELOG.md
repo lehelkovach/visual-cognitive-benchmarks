@@ -1,0 +1,26 @@
+# Changelog
+
+## 0.1.0 (2026-12-30)
+
+First version.
+
+- The interface a system joins by (`vcb/core.py`): `reset`, `observe`, `snapshot`,
+  `restore`; stimuli as vectors, boxes, pictures and gaps; answers with a status (`ok`,
+  `abstain`, `unsupported`, `failed`).
+- Baselines: always the same, always new, nearest token at a bar, continuity told.
+- Identity under change (`vcb/identity.py`): 24 kinds of trial (same or different thing,
+  look unchanged or changed, in view throughout or hidden, the other one a little, fairly
+  or very like it), and a block that cannot be told. Answers are taken before the system
+  may learn from the trial. Measures that do not depend on the system's bar: how well its
+  evidence parts same from different, and how many same trials pass at a bar set, on other
+  seeds, to pass 5% of different ones.
+- The same test as films of simple solids (`vcb/films.py`, on the shape world moved here
+  from the learner it was first written for), with a sheet a person fills in (`vcb human make`, `vcb human
+  score`).
+- The shared perception suite of 2026-12-29 (`vcb/legacy_v1.py`), for any system, unchanged
+  in what it shows and how it scores. The plain nearest-token baseline gives that suite's
+  first results for plain tokens exactly (`results/legacy_v1`).
+- A register of outside data with licences and checksums; data goes to a cache
+  (`VCB_DATA_DIR`, `VCB_CACHE_DIR`, `VCB_MODEL_DIR`, `VCB_RESULTS_DIR`), never into git.
+- `vcb list`, `vcb run`, `vcb compare` (with `--reference`: the widest gap first, and
+  `--first-seed`: report on seeds nothing was chosen on), `vcb datasets`, `vcb human`.

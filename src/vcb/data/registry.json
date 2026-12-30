@@ -1,0 +1,48 @@
+{
+ "kid-object-recognition": {
+  "what": "Stimuli and trial data of Ayzenberg, Sener, Novick and Lourenco, 'Fast and robust visual object recognition in young children' (Science Advances). Used by the legacy suite's contour panel, aggregates only.",
+  "source": "https://zenodo.org/records/15513992",
+  "doi": "10.1126/sciadv.ads6821",
+  "licence": "not checked here: read the record's licence before any redistribution. Holds children's trial records: never committed, never extracted; kept in a private cache.",
+  "files": {
+   "kid.zip": [
+    "https://zenodo.org/records/15513992/files/kid_object_recognition-data_stimuli_code.zip?download=1",
+    "4b45dfb45725e1d9dd3e299e10501820943ad095da979c1aa3944261e1b9ef48",
+    47206682
+   ]
+  },
+  "status": "fetched and checked 2026-12-30; legacy panel reproduced"
+ },
+ "otb-faceocc2": {
+  "what": "One tracking sequence (a face hidden by a book) with a box for every frame, from OpenCV's test data, after the Wu, Lim and Yang tracking benchmark. Legacy diagnostic only: there is nobody else in it, so always answering 'the same' scores full marks.",
+  "source": "https://github.com/opencv/opencv_extra/tree/5.x/testdata/cv/tracking/faceocc2",
+  "licence": "not checked here",
+  "files": {
+   "faceocc2.webm": [
+    "https://raw.githubusercontent.com/opencv/opencv_extra/5.x/testdata/cv/tracking/faceocc2/data/faceocc2.webm",
+    "5ffedeca4fb3acfd65e6f6aa71f016f748628727be1e24914fde2198b42089c5",
+    4134756
+   ],
+   "gt.txt": [
+    "https://raw.githubusercontent.com/opencv/opencv_extra/5.x/testdata/cv/tracking/faceocc2/gt.txt",
+    "7d7b2dc7251e20fbb2fedfc36356ffbc7146ce59f49c21dfe251b8714b87ab88",
+    10509
+   ]
+  },
+  "status": "fetched and checked 2026-12-30; legacy numbers reproduced"
+ },
+ "toybox": {
+  "what": "Toybox (Wang et al. 2018): a hand turns and moves one thing a clip; 12 kinds, 30 things each. Meant for identity under change on real things, and for things met with no names.",
+  "source": "https://zenodo.org/records/1290019",
+  "licence": "CC BY 4.0",
+  "files": {},
+  "status": "not wired in here yet: features from a frozen encoder have to be made first (about 1.2 GB, some hours)"
+ },
+ "core50": {
+  "what": "CORe50 (Lomonaco and Maltoni 2017): 50 things in 11 places. Meant for knowing a thing again in another place.",
+  "source": "https://vlomonaco.github.io/core50/",
+  "licence": "CC BY 4.0",
+  "files": {},
+  "status": "not wired in here yet"
+ }
+}
