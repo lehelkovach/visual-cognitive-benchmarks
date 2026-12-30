@@ -119,3 +119,12 @@ def test_a_system_that_sees_takes_the_films_from_pictures_alone(monkeypatch) -> 
     monkeypatch.setattr(films, "film", made)
     got = films.run(system, 1)
     assert np.mean([t.answer == t.truth for t in got["asked"]]) == 1.0
+
+
+def test_a_sweep_hands_each_bar_to_the_system_and_seeds_can_start_anywhere(capsys) -> None:
+    low = identity.score("n", identity.run(Nearest(0.75), 6, bar=0.5))
+    assert low == identity.score("n", identity.run(Nearest(0.5), 6))
+    assert identity.run(Nearest(), 2, first=7)["asked"] == identity.run(Nearest(), 9)["asked"][-48:]
+    assert main(["sweep", "--systems", "nearest", "--bars", "0.5,0.9", "--seeds", "4"]) == 0
+    shown = capsys.readouterr().out
+    assert "0.50" in shown and "0.90" in shown and "merged" in shown

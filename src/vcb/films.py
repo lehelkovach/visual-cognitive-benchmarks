@@ -75,13 +75,14 @@ def film(who: str, look: str, path: str, like: str, seed: int, alike: bool = Fal
     return Scene([a, b], pictures=PICTURES, seed=seed)
 
 
-def trials(seeds: int) -> list[dict[str, Any]]:
+def trials(seeds: int, first: int = 0) -> list[dict[str, Any]]:
     """Every trial of the test, in a shuffled order that is the same every time."""
+    which = range(first, first + seeds)
     out = [{"who": w, "look": lk, "path": p, "like": s, "seed": 1000 * n + i, "alike": False}
-           for n in range(seeds) for i, (w, lk, p, s) in enumerate(CELLS)]
+           for n in which for i, (w, lk, p, s) in enumerate(CELLS)]
     out += [{"who": w, "look": "unchanged", "path": "occluded", "like": "high",
              "seed": 1000 * n + 500 + i, "alike": True}
-            for n in range(seeds) for i, w in enumerate(("same", "different"))]
+            for n in which for i, w in enumerate(("same", "different"))]
     order = np.random.default_rng(0).permutation(len(out))
     return [{"trial": k + 1, **out[i]} for k, i in enumerate(order)]
 
@@ -188,8 +189,8 @@ def watch(system: System, t: dict[str, Any], step: int = 1, last: int = 12) -> T
     return Trial(t["who"], t["look"], t["path"], t["like"], answer, evidence, t["who"], True)
 
 
-def run(system: System, seeds: int = 1) -> dict[str, list[Trial]]:
-    plan = sorted(trials(seeds), key=lambda t: (t["alike"], t["seed"]))
+def run(system: System, seeds: int = 1, first: int = 0) -> dict[str, list[Trial]]:
+    plan = sorted(trials(seeds, first), key=lambda t: (t["alike"], t["seed"]))
     got = [watch(system, t) for t in plan]
     return {"asked": [g for g, t in zip(got, plan, strict=True) if not t["alike"]],
             "cannot": [g for g, t in zip(got, plan, strict=True) if t["alike"]]}

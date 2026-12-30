@@ -21,6 +21,7 @@ The package holds no learner. A system joins by a small adapter in its own repos
     vcb list benchmarks
     vcb compare --systems nearest:0.5,nearest,nearest:0.9,continuity,always-same \
         --seeds 100 --reference continuity
+    vcb sweep --systems nearest,continuity --bars 0.3,0.5,0.7,0.9
     vcb run identity --system mypackage.adapter:System
     vcb human make results/human/me && vcb human score results/human/me --who me
 
@@ -58,3 +59,7 @@ in that learner's repository.
 `docs/BENCHMARKS.md` (the catalogue: what is tested, what is not yet), `docs/IDENTITY_UNDER_CHANGE.md`,
 `docs/ADAPTERS.md`, `docs/DATASETS.md`, `docs/HUMAN.md` (a person takes the test; what may
 be said about people), `docs/ROADMAP.md` (what is done, what is not, and why), `CHANGELOG.md`.
+
+## Licence
+
+MIT; see `LICENSE`.

@@ -1,4 +1,4 @@
-"""The command line: ``vcb list``, ``vcb run``, ``vcb compare``, ``vcb datasets``, ``vcb human``."""
+"""The command line: ``vcb list``, ``run``, ``compare``, ``sweep``, ``datasets``, ``human``."""
 
 from __future__ import annotations
 
@@ -80,6 +80,7 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("benchmark", choices=tuple(BENCHMARKS))
     run.add_argument("--system", required=True, help="a baseline, or module:attribute")
     run.add_argument("--seeds", type=int)
+    run.add_argument("--first-seed", type=int, default=0)
     run.add_argument("--bar", type=float, help="legacy: the system's own bar")
     run.add_argument("--child-zip", type=Path)
     run.add_argument("--video-dir", type=Path)
@@ -92,6 +93,12 @@ def main(argv: list[str] | None = None) -> int:
     compare.add_argument("--reference", help="one of the systems: show how far the others "
                                                "fall short of it, the widest gap first")
     compare.add_argument("--out")
+    sweep = sub.add_parser("sweep", help="identity under change at one bar after another")
+    sweep.add_argument("--systems", required=True, help="comma-separated")
+    sweep.add_argument("--bars", default="0.3,0.4,0.5,0.6,0.7,0.8,0.9")
+    sweep.add_argument("--seeds", type=int, default=100)
+    sweep.add_argument("--first-seed", type=int, default=0)
+    sweep.add_argument("--out")
     data = sub.add_parser("datasets")
     data.add_argument("action", choices=("status", "fetch", "verify"))
     data.add_argument("name", nargs="?")
@@ -121,10 +128,12 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(got, indent=2, sort_keys=True))
             return 0
         if args.benchmark == "identity":
-            rows = identity.score(system.name, identity.run(system, args.seeds or 100))
+            rows = identity.score(system.name,
+                                  identity.run(system, args.seeds or 100, args.first_seed))
         else:
             from vcb import films
-            rows = identity.score(system.name, films.run(system, args.seeds or 1), "pixels")
+            rows = identity.score(system.name,
+                                  films.run(system, args.seeds or 1, args.first_seed), "pixels")
         print(table(rows, [system.name]))
         if args.out:
             results.write(args.out, rows)
@@ -140,6 +149,23 @@ def main(argv: list[str] | None = None) -> int:
             if args.reference not in names:
                 ap.error(f"--reference must be one of {', '.join(names)}")
             print(gaps(rows, names, args.reference))
+        if args.out:
+            results.write(args.out, rows)
+    elif args.command == "sweep":
+        rows = []
+        short = {"right": "right", "different taken for the same (false merge)": "merged",
+                 "same taken for different (false split)": "split",
+                 "said it could not tell": "unsure"}
+        for spec in args.systems.split(","):
+            system = load_system(spec)
+            name = spec if spec.split(":")[0] in BASELINES else system.name
+            print(f"\n{name}\n   bar  " + "  ".join(f"{s:>6}" for s in short.values()))
+            for bar in (float(b) for b in args.bars.split(",")):
+                got = identity.score(name, identity.run(system, args.seeds, args.first_seed, bar))
+                at = [{**r, "bar": bar} for r in got if r["condition"] is None]
+                rows += at
+                print(f"  {bar:.2f}  " + "  ".join(
+                    f"{next(r['value'] for r in at if r['metric'] == m):6.2f}" for m in short))
         if args.out:
             results.write(args.out, rows)
     elif args.command == "datasets":

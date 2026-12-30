@@ -77,9 +77,9 @@ def world(seed: int, likeness: float) -> tuple[np.ndarray, np.ndarray, Any, Any]
 
 
 def trial(system: System, seed: int, who: str, look: str, path: str, like: str,
-          likeness: float | None = None) -> Trial:
+          likeness: float | None = None, bar: float | None = None) -> Trial:
     a, other, change, view = world(seed, LIKENESS[like] if likeness is None else likeness)
-    system.reset(seed, dim=DIM)
+    system.reset(seed, dim=DIM, bar=bar)
     met = [system.observe(Stimulus("vector", view(a), track="a", visible=("a",))).token
            for _ in range(FAMILIAR)]
     home = max(set(met), key=met.count)
@@ -107,13 +107,16 @@ def trial(system: System, seed: int, who: str, look: str, path: str, like: str,
     return Trial(who, look, path, like, answer, evidence, who, kept)
 
 
-def run(system: System, seeds: int = 100, first: int = 0) -> dict[str, list[Trial]]:
+def run(system: System, seeds: int = 100, first: int = 0,
+        bar: float | None = None) -> dict[str, list[Trial]]:
     """Every kind of trial for each seed (a seed is one subject in one world), and the
     block that cannot be answered. Seeds run from ``first``: develop on some, and report
-    on others that nothing was chosen on."""
+    on others that nothing was chosen on. ``bar`` (None: the system's own) is handed to the
+    system at every reset, to see what it does at another bar."""
     which = range(first, first + seeds)
-    asked = [trial(system, 1000 * s + i, *cell) for s in which for i, cell in enumerate(CELLS)]
-    cannot = [trial(system, 1000 * s + 500 + i, who, "unchanged", "occluded", "high", 1.0)
+    asked = [trial(system, 1000 * s + i, *cell, bar=bar)
+             for s in which for i, cell in enumerate(CELLS)]
+    cannot = [trial(system, 1000 * s + 500 + i, who, "unchanged", "occluded", "high", 1.0, bar)
               for s in which for i, who in enumerate(("same", "different"))]
     return {"asked": asked, "cannot": cannot}
 
