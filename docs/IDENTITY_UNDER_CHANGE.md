@@ -31,6 +31,9 @@ tell"; it is not scored right or wrong, only counted.
   how well the evidence parts same from different (0.5 is chance, 1 perfect); and how many
   same trials pass at a bar set to pass 5% of different trials, the bar set on the even
   seeds and used on the odd.
+- Chances: the Brier score of the answers (the same 1, another 0, could not tell a half),
+  of the evidence turned into chances on other seeds, and, for a system that gives chances
+  of its own (`belief`), their Brier score, log loss and calibration error.
 - Means are over seeds, with a 95% interval from resampling seeds.
 
 ## Three ways to take it
@@ -48,22 +51,29 @@ because one tests memory and deciding alone and the other tests seeing as well.
 
 ## What the baselines show (100 seeds, `results/identity_baselines.jsonl`)
 
-| | right | false merge | false split | evidence parts same from different |
-|---|---|---|---|---|
-| always the same | 0.50 | 1.00 | 0.00 | 0.50 |
-| always new | 0.50 | 0.00 | 1.00 | 0.50 |
-| nearest, bar 0.5 | 0.72 | 0.56 | 0.00 | 0.92 |
-| nearest, bar 0.75 | 0.90 | 0.21 | 0.00 | 0.92 |
-| nearest, bar 0.9 | 0.75 | 0.00 | 0.50 | 0.92 |
-| continuity told | 0.95 | 0.10 | 0.00 | 0.92 |
+| | right | false merge | false split | could not tell | evidence parts same from different | Brier, as answered |
+|---|---|---|---|---|---|---|
+| always the same | 0.50 | 1.00 | 0.00 | 0.00 | 0.50 | 0.50 |
+| always new | 0.50 | 0.00 | 1.00 | 0.00 | 0.50 | 0.50 |
+| nearest, bar 0.5 | 0.72 | 0.56 | 0.00 | 0.00 | 0.92 | 0.28 |
+| nearest, bar 0.75 | 0.90 | 0.21 | 0.00 | 0.00 | 0.92 | 0.10 |
+| nearest, bar 0.9 | 0.75 | 0.00 | 0.50 | 0.00 | 0.92 | 0.25 |
+| continuity told, bar 0.75 | 0.95 | 0.10 | 0.00 | 0.00 | 0.98 | 0.05 |
+| Bayes, the look alone | 0.67 | 0.13 | 0.00 | 0.26 | 0.92 | 0.13 |
+| Bayes, believing its tracks | 0.84 | 0.08 | 0.00 | 0.12 | 0.98 | 0.07 |
 
-Three things to read off. Moving a bar moves "right" from 0.72 to 0.90 and back to 0.75
-while the evidence is the same throughout (0.92): "right" at a system's own bar says as
-much about the bar as about the system. Knowing what stays in view is worth 0.05 and
-settles every in-view trial. And one kind of trial nobody here gets: a very like thing,
-unchanged, after a gap (0.00 for all). Nothing in a single look can settle it; a system
-that says so on the block that cannot be told would be the first here to do the honest
-thing (none of these ever says it cannot tell).
+Things to read off. Moving a bar moves "right" from 0.72 to 0.90 and back to 0.75 while the
+evidence is the same throughout (0.92): "right" at a system's own bar says as much about
+the bar as about the system. Knowing what stays in view is worth 0.05 and settles every
+in-view trial. One kind of trial nobody here gets: a very like thing, unchanged, after a
+gap (0.00 for all). And none ever says it cannot tell on the block that cannot be told.
+
+The observer that holds chances (its own: Brier 0.06, log loss 0.18) makes the fewest
+mistakes and is the only one that says "I cannot tell" (on a changed thing after a gap,
+mostly, where it is right to doubt). It is not right more often than a plain bar at 0.75.
+That bar is lucky here: the test has three fixed likenesses and one fixed change, and 0.75
+falls between them. A second version of the test, with likeness and change drawn from
+ranges, is the mend (`docs/ROADMAP.md`).
 
 ## Limits
 

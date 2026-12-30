@@ -48,6 +48,7 @@ See `docs/ADAPTERS.md`.
 | `vcb/films.py`, `vcb/shapes.py` | The same test as films of simple solids, for systems that see and for people. |
 | `vcb/legacy_v1.py` | The shared perception suite as first run on 2026-12-29, kept unchanged so its first results can be had again. Its known faults: `docs/BENCHMARKS.md` |
 | `vcb/baselines.py` | Reference systems: always the same, always new, nearest token at a bar, and one that is told what stays in view. |
+| `vcb/bayes.py` | A reference observer that holds chances, by Bayes' rule, and says when it cannot tell. |
 | `vcb/metrics.py`, `vcb/results.py` | Measures that do not depend on a system's own bar; rows in one format, `vcb.results.v1`. |
 | `vcb/datasets.py` | The register of outside data: where from, licence, checksum; fetched into a cache, never committed. `docs/DATASETS.md` |
 

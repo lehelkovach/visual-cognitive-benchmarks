@@ -38,8 +38,13 @@
   each film once and gives the answers as text.
 - **Real things.** Toybox (hand-held things, CC BY 4.0) is the first choice for identity
   under change on real video; its features take some hours to make.
-- **Sweeps.** One gap, one amount of change, three likenesses. Curves over each would show
-  where a system breaks, not only that it does.
+- **Sweeps, and a second version of the test.** One gap, one amount of change, three
+  likenesses: a bar that happens to fall between them looks better than it is (0.75 does).
+  Likeness and change drawn from ranges, and curves over each, would show where a system
+  breaks and take the luck out.
+- **Putting off a binding.** The reference observer can say it cannot tell, but when it
+  must learn from a look it cannot place it goes by the likelier. Holding several
+  possibilities until more is seen is not built, and nothing here tests it yet.
 - **Attention-gated learning arms** (learn from everything; only from what is attended;
   only from what surprises). Needs a learner that exposes the switch.
 - **Families B01, B02, B04, B08, B11, B13**: see `docs/BENCHMARKS.md`.
