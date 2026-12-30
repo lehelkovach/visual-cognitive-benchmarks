@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 (2026-12-30)
+
+- MIT licence.
+- `vcb sweep`: identity under change at one bar after another, for each system, so that
+  systems are compared over the whole range of bars and not at the one each happens to use.
+- `--first-seed` for `vcb run` (vectors and films): report on seeds nothing was chosen on.
+
 ## 0.1.0 (2026-12-30)
 
 First version.

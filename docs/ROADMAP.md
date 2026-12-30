@@ -34,7 +34,6 @@
 
 ## Not done, and why
 
-- **No licence file yet.** Until there is one, the usual rule holds: all rights reserved.
 - **No person has taken a test.** The films and sheet are ready, and a page that plays
   each film once and gives the answers as text.
 - **Real things.** Toybox (hand-held things, CC BY 4.0) is the first choice for identity
