@@ -149,22 +149,49 @@ def _overlap(a: list[float], b: list[float]) -> float:
     return inter / union if union > 0 else 0.0
 
 
-def watch(system: System, t: dict[str, Any], step: int = 1, last: int = 12) -> Trial:
-    """A system that sees takes one trial from its pictures alone. It is given no boxes; the
-    truth is used only to read off which of its things is the one asked about. Its token for
-    the first thing is the one it gave it most while that was alone in view; its answer is
-    whether the thing at the end has that token."""
+TOLD = (None, "boxes", "tracks")
+
+
+def watch(system: System, t: dict[str, Any], step: int = 1, last: int = 12,
+          told: str | None = None, record: dict[str, Any] | None = None) -> Trial:
+    """A system that sees takes one trial from its pictures. With ``told`` None it is given
+    the pictures alone; with "boxes", also where each thing is in each picture; with
+    "tracks", also which box is which thing while that thing stays in view (never across a
+    time wholly out of sight). The truth is otherwise used only to read off which of its
+    things is the one asked about. Its token for the first thing is the one it gave it most
+    while that was alone in view; its answer is whether the thing at the end has that token.
+
+    ``record``, if given, is filled with what the system made of each thing, picture by
+    picture: for each thing's name, a list of (picture, the tokens of its boxes over it)."""
     world = film(t["who"], t["look"], t["path"], t["like"], t["seed"], t["alike"])
     system.reset(t["seed"])
     start: list[Any] = []
     end: list[Any] = []
     unsure = 0
+    part: dict[str, int] = {}                 # which time in view each thing is on
+    hidden: set[str] = set()
     for i in range(0, world.pictures, step):
         image, truth = picture(world, i)
-        got = system.observe(Stimulus("picture", image))
+        boxes = []
+        for x in truth:
+            if not x["box"]:
+                hidden.add(x["name"])
+                continue
+            if x["name"] in hidden or x["name"] not in part:
+                part[x["name"]] = part.get(x["name"], 0) + 1
+                hidden.discard(x["name"])
+            boxes.append((tuple(float(v) for v in x["box"]),
+                          f"{x['name']}{part[x['name']]}" if told == "tracks" else None))
+        got = system.observe(Stimulus("picture", image, boxes=tuple(boxes) if told else ()))
         if got.status == "unsupported":
             raise ValueError(f"{system.name} does not take tests on pictures")
         things = got.extra.get("things", [])
+        if record is not None:
+            for x in truth:
+                if x["box"] and x["seen"] >= 0.5:
+                    record.setdefault(x["name"], []).append(
+                        (i, [th.get("token") for th in things
+                             if _overlap(th["box"], x["box"]) >= 0.3]))
         final = t["who"] == "same" and "a" or "b"
         for name, into in (("a", start if i < 24 else None),
                            (final, end if i >= world.pictures - step * last else None)):
@@ -189,8 +216,16 @@ def watch(system: System, t: dict[str, Any], step: int = 1, last: int = 12) -> T
     return Trial(t["who"], t["look"], t["path"], t["like"], answer, evidence, t["who"], True)
 
 
-def run(system: System, seeds: int = 1, first: int = 0) -> dict[str, list[Trial]]:
+def run(system: System, seeds: int = 1, first: int = 0, told: str | None = None,
+        records: list[dict[str, Any]] | None = None) -> dict[str, list[Trial]]:
+    """Every film of the seeds. ``records``, if given, gets for each film what the system
+    made of each thing, picture by picture (see ``watch``), beside the film's kind."""
     plan = sorted(trials(seeds, first), key=lambda t: (t["alike"], t["seed"]))
-    got = [watch(system, t) for t in plan]
+    got = []
+    for t in plan:
+        record: dict[str, Any] = {}
+        got.append(watch(system, t, told=told, record=record))
+        if records is not None:
+            records.append({**t, "things": record})
     return {"asked": [g for g, t in zip(got, plan, strict=True) if not t["alike"]],
             "cannot": [g for g, t in zip(got, plan, strict=True) if t["alike"]]}

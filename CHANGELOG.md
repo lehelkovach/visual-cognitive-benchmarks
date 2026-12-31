@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0 (2026-12-31)
+
+- Films can be shown three ways, to find where a system that sees goes wrong: the pictures
+  alone; the pictures and where each thing is (`--told boxes`); the pictures, where each
+  thing is, and which box is which thing while it stays in view (`--told tracks`). A track
+  ends when its thing is wholly out of sight and it comes back on a new one, so what is
+  told never says who a thing is. A picture stimulus carries them as `boxes`. Rows say
+  what was told (`told`).
+- `films.run(..., records=[])` keeps what a system made of each thing, picture by picture:
+  the tokens of its boxes over it. From that: how soon a thing is given a place, how many
+  boxes lie on it, and whether it keeps one token while it stays in view.
+
 ## 0.4.0 (2026-12-31)
 
 - Identity under change, version 2 (`vcb/identity2.py`; `vcb run identity2`, `--test 2` for

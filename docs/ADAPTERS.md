@@ -29,6 +29,10 @@ class Mine:
 | `picture` | an image (height, width, 3; BGR) | one picture and nothing else |
 | `gap` | a number | so many pictures with nothing in them |
 
+With a picture, `boxes` may tell where things are: `(box, track)` pairs, the track `None`
+if only boxes are told. A track lasts while its thing is in view and is never carried
+across a time wholly out of sight.
+
 `track` and `visible` say what a fair tracker would know: which track this thing is on,
 and which tracks are in view at this moment. A system may use them (then it is being told
 them, and the results say so) or ignore them. With `learn=False` the stimulus is a

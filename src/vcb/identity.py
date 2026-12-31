@@ -139,7 +139,7 @@ def _by_seed(trials: list[Trial], per: int, value: Any) -> np.ndarray:
 
 def score(system: str, got: dict[str, list[Trial]], mode: str = "vector",
           version: int = VERSION, conditions: list[tuple[str, Any]] | None = None,
-          ) -> list[dict[str, Any]]:
+          told: tuple[str, ...] = ()) -> list[dict[str, Any]]:
     """Rows of results. Measures from the system's own answers; and, where it gives its
     evidence, measures that do not depend on its bar: how well the evidence parts same
     from different, and how many same trials pass at a bar that lets through no more than
@@ -152,7 +152,8 @@ def score(system: str, got: dict[str, list[Trial]], mode: str = "vector",
     def add(metric: str, values: np.ndarray, condition: str | None = None) -> None:
         mean, low, high = interval(values)
         rows.append(row("identity-under-change", version, system, metric, mean, mode=mode,
-                        condition=condition, n=len(values), interval=(low, high)))
+                        told=told, condition=condition, n=len(values),
+                        interval=(low, high)))
 
     nan = float("nan")
     add("right", _by_seed(asked, per, lambda t: t.answer == t.truth))
@@ -179,7 +180,7 @@ def score(system: str, got: dict[str, list[Trial]], mode: str = "vector",
     rows.append(row("identity-under-change", version, system,
                     "evidence parts same from different (0.5 chance, 1 perfect)",
                     auroc(evidence(asked, "same"), evidence(asked, "different")), mode=mode,
-                    n=len(asked)))
+                    told=told, n=len(asked)))
     if odd:
         bar = bar_at(evidence(even, "different"), ACCEPT)
         for name, value in (
@@ -188,7 +189,7 @@ def score(system: str, got: dict[str, list[Trial]], mode: str = "vector",
                 ("different passed at that bar, on held-out seeds",
                  passed(evidence(odd, "different"), bar))):
             rows.append(row("identity-under-change", version, system, name, value, mode=mode,
-                            n=len(odd)))
+                            told=told, n=len(odd)))
     # Chances. As it answered: same 1, different 0, could not tell a half. From its evidence:
     # turned into chances on the even seeds, scored on the odd. And its own, if it gives them.
     said = {"same": 1.0, "unsure": 0.5, "different": 0.0}
@@ -197,7 +198,7 @@ def score(system: str, got: dict[str, list[Trial]], mode: str = "vector",
         return np.array([t.truth == "same" for t in trials], dtype=float)
 
     def one(name: str, value: float, n: int, condition: str | None = None) -> None:
-        rows.append(row("identity-under-change", version, system, name, value, mode=mode,
+        rows.append(row("identity-under-change", version, system, name, value, mode=mode, told=told,
                         condition=condition, n=n))
 
     one("Brier, as it answered (0 perfect, 0.25 knows nothing)",

@@ -34,6 +34,11 @@ class Stimulus:
     learn: bool = True                    # False: a question only; nothing may be kept of it
     track: Hashable | None = None         # told continuity, if the test gives it (oracle help)
     visible: tuple[Hashable, ...] = ()    # the tracks in view at this moment, if told
+    # With a picture, if the test tells them: where things are, as (box, track) pairs. The
+    # track is None if only the boxes are told. A track lasts while its thing is in view;
+    # after it has been wholly out of sight it comes back on a new track, so that what is
+    # told never says which thing it is.
+    boxes: tuple[tuple[tuple[float, ...], Hashable | None], ...] = ()
 
 
 @dataclass(frozen=True)
