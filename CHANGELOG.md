@@ -1,5 +1,13 @@
 # Changelog
 
+## Documents only (2026-12-31), after 0.4.0
+
+- `docs/BENCHMARKS.md`: a fourteenth family, words and taught association (B14), with its
+  trials, floors and the change to the interface it needs, set out and not built; how a
+  test is made here (seven rules, and what "passes" means); the order of the tests as an
+  infant's, in eleven levels; surprise as an answer; one film and five numbers.
+- `docs/ROADMAP.md`: the same, under what is not done and what is next. No code is changed.
+
 ## 0.4.0 (2026-12-31)
 
 - Identity under change, version 2 (`vcb/identity2.py`; `vcb run identity2`, `--test 2` for
