@@ -38,10 +38,9 @@
   each film once and gives the answers as text.
 - **Real things.** Toybox (hand-held things, CC BY 4.0) is the first choice for identity
   under change on real video; its features take some hours to make.
-- **Sweeps, and a second version of the test.** One gap, one amount of change, three
-  likenesses: a bar that happens to fall between them looks better than it is (0.75 does).
-  Likeness and change drawn from ranges, and curves over each, would show where a system
-  breaks and take the luck out.
+- **Version 2 as films.** Version 2 of identity under change (likeness and change drawn
+  from ranges) is built for vectors; the films, and so the test a person takes, are still
+  version 1.
 - **Putting off a binding.** The reference observer can say it cannot tell, but when it
   must learn from a look it cannot place it goes by the likelier. Holding several
   possibilities until more is seen is not built, and nothing here tests it yet.

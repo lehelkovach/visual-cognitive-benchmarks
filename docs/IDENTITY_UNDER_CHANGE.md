@@ -75,9 +75,41 @@ That bar is lucky here: the test has three fixed likenesses and one fixed change
 falls between them. A second version of the test, with likeness and change drawn from
 ranges, is the mend (`docs/ROADMAP.md`).
 
+## Version 2: no lucky bar
+
+In version 1 another thing is 0.2, 0.6 or 0.9 like the first, and a changed thing is 0.85
+like its old self. A bar of 0.75 falls between 0.9 x 0.85 and 0.85 and looks better than it
+is. In version 2 (`vcb run identity2`, `vcb compare --test 2`) both are drawn for every
+trial: another thing is like the first by a number between 0.1 and 0.95, a changed thing
+like its old self by a number between 0.6 and 0.95. The trial is otherwise the same; there
+are eight kinds (the same or another, unchanged or changed, in view or after a gap), three
+draws of each a seed.
+
+Now a changed thing and another thing can look equally like the first. By the look alone
+some trials cannot be got right, and the test says about how many: trials are put in narrow
+bands by how like the first the thing shown was made, and in a band the best answer is
+whichever is commoner there. On 100 seeds: **about 0.85 by the look alone, about 0.93 by the
+look and what stays in view.** A system close to those has little left to win from the look;
+what is left needs other evidence, or an honest "I cannot tell".
+
+| (100 seeds) | right | false merge | false split | could not tell | Brier, as answered |
+|---|---|---|---|---|---|
+| nearest, bar 0.6 (its best) | 0.84 | 0.28 | 0.05 | 0.00 | |
+| nearest, bar 0.75 | 0.81 | 0.11 | 0.27 | 0.00 | 0.19 |
+| nearest, bar 0.9 | 0.75 | 0.01 | 0.48 | 0.00 | |
+| continuity told, bar 0.75 | 0.90 | 0.06 | 0.14 | 0.00 | 0.10 |
+| Bayes, the look alone | 0.75 | 0.04 | 0.29 | 0.09 | 0.19 |
+| Bayes, believing its tracks | 0.88 | 0.02 | 0.14 | 0.04 | 0.09 |
+
+No bar is lucky any more: the plain baseline is right 0.79 to 0.84 from 0.5 to 0.8, and
+every bar pays in one kind of mistake for what it saves in the other. Right is also given
+by how like the first the thing shown was, for the same thing and for another: the two
+curves cross between 0.7 and 0.9, and there, after a gap, nobody is right about both.
+
 ## Limits
 
 - The vectors are made, not measured: likeness is set by hand, not by real things.
 - The films are simple solids on a plain ground; easy to see by the standards of real video.
-- One gap length, one amount of change. A sweep of each is not built yet.
+- One gap length. In version 1, one amount of change and three likenesses (version 2
+  draws them). The films are still version 1.
 - No person has taken it yet, so there is no human column.

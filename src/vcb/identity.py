@@ -52,6 +52,7 @@ class Trial:
     truth: str
     kept: bool             # afterwards, is A still known as itself
     p: float | None = None  # the chance it gave to "the same", if it holds chances
+    alike: float | None = None   # how like the first one's look the thing shown was made
 
     @property
     def cell(self) -> str:
@@ -62,12 +63,14 @@ def unit(x: np.ndarray) -> np.ndarray:
     return x / max(float(np.linalg.norm(x)), 1e-12)
 
 
-def world(seed: int, likeness: float) -> tuple[np.ndarray, np.ndarray, Any, Any]:
-    """A, another at ``likeness`` to it, the change, and a view of anything."""
+def world(seed: int, likeness: float,
+          changed: float = CHANGED) -> tuple[np.ndarray, np.ndarray, Any, Any]:
+    """A, another at ``likeness`` to it, the change (after which a thing is ``changed`` like
+    its old self), and a view of anything."""
     rng = np.random.default_rng(seed)
     a, n, c = np.linalg.qr(rng.normal(size=(DIM, 3)))[0].T
     other = unit(likeness * a + np.sqrt(max(0.0, 1 - likeness ** 2)) * n)
-    by = np.sqrt(1 / CHANGED ** 2 - 1)
+    by = np.sqrt(1 / changed ** 2 - 1)
 
     def change(x: np.ndarray) -> np.ndarray:
         return unit(x + by * c)
@@ -78,8 +81,10 @@ def world(seed: int, likeness: float) -> tuple[np.ndarray, np.ndarray, Any, Any]
 
 
 def trial(system: System, seed: int, who: str, look: str, path: str, like: str,
-          likeness: float | None = None, bar: float | None = None) -> Trial:
-    a, other, change, view = world(seed, LIKENESS[like] if likeness is None else likeness)
+          likeness: float | None = None, bar: float | None = None,
+          changed: float = CHANGED) -> Trial:
+    likeness = LIKENESS[like] if likeness is None else likeness
+    a, other, change, view = world(seed, likeness, changed)
     system.reset(seed, dim=DIM, bar=bar)
     met = [system.observe(Stimulus("vector", view(a), track="a", visible=("a",))).token
            for _ in range(FAMILIAR)]
@@ -108,7 +113,8 @@ def trial(system: System, seed: int, who: str, look: str, path: str, like: str,
     system.observe(Stimulus("vector", shown, track=track, visible=visible))    # now it may learn
     system.observe(Stimulus("gap", GAP))
     kept = system.observe(Stimulus("vector", view(a), learn=False)).token == home
-    return Trial(who, look, path, like, answer, evidence, who, kept, p)
+    alike = (1.0 if who == "same" else likeness) * (changed if look == "changed" else 1.0)
+    return Trial(who, look, path, like, answer, evidence, who, kept, p, alike)
 
 
 def run(system: System, seeds: int = 100, first: int = 0,
@@ -131,7 +137,9 @@ def _by_seed(trials: list[Trial], per: int, value: Any) -> np.ndarray:
     return np.nanmean(v, axis=1)
 
 
-def score(system: str, got: dict[str, list[Trial]], mode: str = "vector") -> list[dict[str, Any]]:
+def score(system: str, got: dict[str, list[Trial]], mode: str = "vector",
+          version: int = VERSION, conditions: list[tuple[str, Any]] | None = None,
+          ) -> list[dict[str, Any]]:
     """Rows of results. Measures from the system's own answers; and, where it gives its
     evidence, measures that do not depend on its bar: how well the evidence parts same
     from different, and how many same trials pass at a bar that lets through no more than
@@ -143,7 +151,7 @@ def score(system: str, got: dict[str, list[Trial]], mode: str = "vector") -> lis
 
     def add(metric: str, values: np.ndarray, condition: str | None = None) -> None:
         mean, low, high = interval(values)
-        rows.append(row("identity-under-change", VERSION, system, metric, mean, mode=mode,
+        rows.append(row("identity-under-change", version, system, metric, mean, mode=mode,
                         condition=condition, n=len(values), interval=(low, high)))
 
     nan = float("nan")
@@ -154,9 +162,13 @@ def score(system: str, got: dict[str, list[Trial]], mode: str = "vector") -> lis
         _by_seed(asked, per, lambda t: t.answer == "different" if t.truth == "same" else nan))
     add("said it could not tell", _by_seed(asked, per, lambda t: t.answer == "unsure"))
     add("the first one still known afterwards", _by_seed(asked, per, lambda t: t.kept))
-    for i, cell in enumerate(CELLS):
-        mine = asked[i::per]
-        add("right", np.array([t.answer == t.truth for t in mine], dtype=float), ", ".join(cell))
+    if conditions is None:                    # version 1: each of its 24 kinds of trial
+        conditions = [(", ".join(c), lambda t, c=c: (t.who, t.look, t.path, t.like) == c)
+                      for c in CELLS]
+    for label, holds in conditions:
+        mine = [t for t in asked if holds(t)]
+        if mine:
+            add("right", np.array([t.answer == t.truth for t in mine], dtype=float), label)
     seeds = len(asked) // per
     even = [t for s in range(0, seeds, 2) for t in asked[s * per:(s + 1) * per]]
     odd = [t for s in range(1, seeds, 2) for t in asked[s * per:(s + 1) * per]]
@@ -164,7 +176,7 @@ def score(system: str, got: dict[str, list[Trial]], mode: str = "vector") -> lis
     def evidence(trials: list[Trial], truth: str) -> np.ndarray:
         return np.array([t.evidence for t in trials if t.truth == truth])
 
-    rows.append(row("identity-under-change", VERSION, system,
+    rows.append(row("identity-under-change", version, system,
                     "evidence parts same from different (0.5 chance, 1 perfect)",
                     auroc(evidence(asked, "same"), evidence(asked, "different")), mode=mode,
                     n=len(asked)))
@@ -175,7 +187,7 @@ def score(system: str, got: dict[str, list[Trial]], mode: str = "vector") -> lis
                  passed(evidence(odd, "same"), bar)),
                 ("different passed at that bar, on held-out seeds",
                  passed(evidence(odd, "different"), bar))):
-            rows.append(row("identity-under-change", VERSION, system, name, value, mode=mode,
+            rows.append(row("identity-under-change", version, system, name, value, mode=mode,
                             n=len(odd)))
     # Chances. As it answered: same 1, different 0, could not tell a half. From its evidence:
     # turned into chances on the even seeds, scored on the odd. And its own, if it gives them.
@@ -185,7 +197,7 @@ def score(system: str, got: dict[str, list[Trial]], mode: str = "vector") -> lis
         return np.array([t.truth == "same" for t in trials], dtype=float)
 
     def one(name: str, value: float, n: int, condition: str | None = None) -> None:
-        rows.append(row("identity-under-change", VERSION, system, name, value, mode=mode,
+        rows.append(row("identity-under-change", version, system, name, value, mode=mode,
                         condition=condition, n=n))
 
     one("Brier, as it answered (0 perfect, 0.25 knows nothing)",
