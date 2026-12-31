@@ -15,7 +15,7 @@ here on the same stimuli.
 | B06 | Object tracking | Part: the legacy crossing-paths probe (boxes only). Films with true tracks exist (`vcb/shapes.py`: crowd, swap); not yet scored here. |
 | B07 | Object permanence and prediction | Part: identity under change, the hidden trials; legacy gap probe. No prediction of where a hidden thing comes out. |
 | B08 | Visual working memory | Not built. |
-| B09 | Individual identity and recognition | **Built**: identity under change (vectors, films, person). Legacy: memory probes. |
+| B09 | Individual identity and recognition | **Built**: identity under change, versions 1 and 2 (vectors), and version 1 as films and for a person. Legacy: memory probes. |
 | B10 | Long-term visual memory | Part: "the first one still known afterwards"; legacy savings and delayed-pair probes. No long delays, no interference sweep. |
 | B11 | Concept formation and categorisation | Not built. (Things met with no names, then met again among strangers, on Toybox, is the first candidate.) |
 | B12 | Continual and developmental learning | Part: legacy change probe (a shift in what is seen). No forgetting curve over many things. |

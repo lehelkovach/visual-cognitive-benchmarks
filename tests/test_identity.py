@@ -143,3 +143,35 @@ def test_chances_are_reported_for_a_system_that_gives_them_and_made_for_one_that
     assert _value(holds, "Brier of the chances it gave", "cannot be told") > 0.25
     told = identity.score("c", identity.run(Continuity(0.75), 10))
     assert _value(told, "evidence parts") > _value(plain, "evidence parts")
+
+
+def test_version_2_draws_likeness_and_change_and_no_bar_is_lucky(capsys) -> None:
+    from vcb import identity2
+
+    got = identity2.run(Nearest(0.75), 12)
+    asked = got["asked"]
+    assert len(asked) == 12 * 24 and len(got["cannot"]) == 24
+    assert got == identity2.run(Nearest(0.75), 12)                 # the same every time
+    assert sum(t.truth == "same" for t in asked) == len(asked) // 2
+    changed = [t.alike for t in asked if t.who == "same" and t.look == "changed"]
+    other = [t.alike for t in asked if t.who == "different" and t.look == "unchanged"]
+    assert 0.6 <= min(changed) and max(changed) <= 0.95 and len(set(changed)) == len(changed)
+    assert 0.1 <= min(other) and max(other) <= 0.95
+    assert min(other) < 0.6 < max(other) and max(changed) > min(o for o in other if o > 0.6)
+    assert all(t.like == identity2.band(t.alike) for t in asked)
+    assert identity2.band(0.1) == "0.1 to 0.4" and identity2.band(1.0) == "0.9 to 1.0"
+    look, view = identity2.ceilings(asked)
+    assert 0.75 < look < view < 1.0
+    rows = identity2.score("n", got)
+    assert {r["version"] for r in rows} == {2}
+    assert _value(rows, "about the most the look alone allows") == pytest.approx(look, abs=1e-4)
+    assert _value(rows, "right", "same, unchanged, occluded") == 1.0
+    right = [_value(identity2.score("n", identity2.run(Nearest(), 12, bar=b)), "right")
+             for b in (0.5, 0.6, 0.75, 0.9)]
+    assert max(right) - min(right) < 0.15 and max(right) <= look + 0.05    # no bar stands out
+    told = identity2.score("c", identity2.run(Continuity(0.75), 12))
+    assert _value(told, "right") > _value(rows, "right")
+    assert _value(told, "right", "different, unchanged, continuous") == 1.0
+    assert main(["compare", "--test", "2", "--systems", "nearest,bayes", "--seeds", "4"]) == 0
+    assert "about the most the look alone allows" in capsys.readouterr().out
+    assert main(["run", "identity2", "--system", "nearest", "--seeds", "2"]) == 0

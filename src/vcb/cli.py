@@ -8,13 +8,15 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from vcb import __version__, datasets, identity, legacy_v1, results
+from vcb import __version__, datasets, identity, identity2, legacy_v1, results
 from vcb.baselines import BASELINES
 from vcb.core import load_system
 
 BENCHMARKS = {
     "identity": "identity under change, on vectors: 24 kinds of trial and a block that cannot "
                 "be told (memory and deciding)",
+    "identity2": "identity under change, version 2: likeness and change drawn from ranges, so "
+                 "that no bar can be lucky; says about how much can be got right at all",
     "identity-films": "the same as films: for systems that see, and for people (vcb human)",
     "legacy": "the shared perception suite as first run on 2026-12-29, unchanged",
 }
@@ -63,7 +65,7 @@ def table(rows: list[dict[str, Any]], systems: list[str]) -> str:
     kinds = sorted({r["condition"] for r in rows if r["condition"] and r["metric"] == "right"},
                    key=lambda c: (sum((value(s, "right", c) or 0.0) for s in real), c))
     lines.append("")
-    lines.append("right, by kind of trial, the hardest first (who, look, path, how like the other)")
+    lines.append("right, by kind of trial, the hardest first")
     lines += [f"  {c[:54]:56}{cells('right', c)}" for c in kinds]
     lines.append("")
     lines += [f"  cannot be told: {m[:38]:40}{cells(m, 'cannot be told')}"
@@ -87,6 +89,8 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--out", help="write the rows here (.jsonl)")
     compare = sub.add_parser("compare")
     compare.add_argument("--systems", required=True, help="comma-separated")
+    compare.add_argument("--test", type=int, choices=(1, 2), default=1,
+                         help="which version of identity under change")
     compare.add_argument("--seeds", type=int, default=100)
     compare.add_argument("--first-seed", type=int, default=0,
                          help="report on seeds nothing was chosen on")
@@ -95,6 +99,7 @@ def main(argv: list[str] | None = None) -> int:
     compare.add_argument("--out")
     sweep = sub.add_parser("sweep", help="identity under change at one bar after another")
     sweep.add_argument("--systems", required=True, help="comma-separated")
+    sweep.add_argument("--test", type=int, choices=(1, 2), default=1)
     sweep.add_argument("--bars", default="0.3,0.4,0.5,0.6,0.7,0.8,0.9")
     sweep.add_argument("--seeds", type=int, default=100)
     sweep.add_argument("--first-seed", type=int, default=0)
@@ -127,9 +132,9 @@ def main(argv: list[str] | None = None) -> int:
                 got["contours"] = legacy_v1.contour(system, args.child_zip, args.bar)
             print(json.dumps(got, indent=2, sort_keys=True))
             return 0
-        if args.benchmark == "identity":
-            rows = identity.score(system.name,
-                                  identity.run(system, args.seeds or 100, args.first_seed))
+        if args.benchmark in ("identity", "identity2"):
+            test = identity if args.benchmark == "identity" else identity2
+            rows = test.score(system.name, test.run(system, args.seeds or 100, args.first_seed))
         else:
             from vcb import films
             rows = identity.score(system.name,
@@ -143,7 +148,8 @@ def main(argv: list[str] | None = None) -> int:
             system = load_system(spec)
             name = spec if spec.split(":")[0] in BASELINES else system.name
             names.append(name)
-            rows += identity.score(name, identity.run(system, args.seeds, args.first_seed))
+            test = identity if args.test == 1 else identity2
+            rows += test.score(name, test.run(system, args.seeds, args.first_seed))
         print(table(rows, names))
         if args.reference:
             if args.reference not in names:
@@ -161,7 +167,8 @@ def main(argv: list[str] | None = None) -> int:
             name = spec if spec.split(":")[0] in BASELINES else system.name
             print(f"\n{name}\n   bar  " + "  ".join(f"{s:>6}" for s in short.values()))
             for bar in (float(b) for b in args.bars.split(",")):
-                got = identity.score(name, identity.run(system, args.seeds, args.first_seed, bar))
+                test = identity if args.test == 1 else identity2
+                got = test.score(name, test.run(system, args.seeds, args.first_seed, bar))
                 at = [{**r, "bar": bar} for r in got if r["condition"] is None]
                 rows += at
                 print(f"  {bar:.2f}  " + "  ".join(

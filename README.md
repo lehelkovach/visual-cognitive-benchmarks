@@ -45,6 +45,7 @@ See `docs/ADAPTERS.md`.
 | | |
 |---|---|
 | `vcb/identity.py` | Identity under change, on vectors: 24 kinds of trial and a block that cannot be told. The first test that decides something. `docs/IDENTITY_UNDER_CHANGE.md` |
+| `vcb/identity2.py` | Version 2 of it: likeness and change drawn from ranges, so that no bar can be lucky; says about how much can be got right at all. |
 | `vcb/films.py`, `vcb/shapes.py` | The same test as films of simple solids, for systems that see and for people. |
 | `vcb/legacy_v1.py` | The shared perception suite as first run on 2026-12-29, kept unchanged so its first results can be had again. Its known faults: `docs/BENCHMARKS.md` |
 | `vcb/baselines.py` | Reference systems: always the same, always new, nearest token at a bar, and one that is told what stays in view. |

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0 (2026-12-31)
+
+- Identity under change, version 2 (`vcb/identity2.py`; `vcb run identity2`, `--test 2` for
+  `compare` and `sweep`): how like another thing is, and how changed a thing is, are drawn
+  from ranges for every trial. A changed thing and another thing can now look equally like
+  the first, so no bar parts them and none can be lucky. The test says about how much can
+  be got right at all: by the look alone, and by the look and what stays in view. Right is
+  reported by kind of trial (8) and by how like the first the thing shown was.
+- Version 1 is unchanged, and its rows come out as before.
+
 ## 0.3.0 (2026-12-31)
 
 - Chances. An answer may carry `belief`: for each individual the system knows, the chance
