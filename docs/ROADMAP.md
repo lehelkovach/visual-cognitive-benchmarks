@@ -47,7 +47,7 @@
 - **Attention-gated learning arms** (learn from everything; only from what is attended;
   only from what surprises). Needs a learner that exposes the switch.
 - **Families B01, B02, B04, B08, B11, B13**: see `docs/BENCHMARKS.md`.
-- **Telling a system something (B14).** A name or a rule told once. A test has no way to
+- **Saying a word to a system (B14).** A name or a rule told once. A test has no way to
   say a word to a system yet; the family, its trials, its floors and the change to the
   interface it needs are set out in `docs/BENCHMARKS.md` ("B14, set out").
 - **Surprise as an answer**, so that the tests by which infants are studied can be taken
@@ -64,7 +64,7 @@
 3. Sweeps of gap, change and likeness; curves.
 4. Tracking and permanence from the shape world's crowd, swap and hide films.
 5. Category formation with no names (B11).
-6. Telling: `told` and `says` in the interface, then names and rules (B14), on vectors
+6. Words: `said` and `says` in the interface, then names and rules (B14), on vectors
    first.
 7. Surprise as an answer; hidden-and-out and one-in-two-out scored by it.
 

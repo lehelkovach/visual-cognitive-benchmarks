@@ -20,7 +20,7 @@ here on the same stimuli.
 | B11 | Concept formation and categorisation | Not built. (Things met with no names, then met again among strangers, on Toybox, is the first candidate.) |
 | B12 | Continual and developmental learning | Part: legacy change probe (a shift in what is seen). No forgetting curve over many things. |
 | B13 | Relational and predictive visual cognition | Not built: containment, support, collision, order in time. |
-| B14 | Words and taught association | Not built. A name told once and known the next time; a rule told once ("stop when you see this") and kept to later. A test has no way yet to tell a system anything: see "B14, set out" below. |
+| B14 | Words and taught association | Not built. A name told once and known the next time; a rule told once ("stop when you see this") and kept to later. A test has no way yet to say a word to a system: see "B14, set out" below. |
 
 ## What makes a trial hard
 
@@ -63,7 +63,10 @@ faults, which the newer tests are built to avoid:
 | person | the films and a sheet | the reference |
 
 A result always says its mode. A system told true boxes or true tracks is said to be.
-(A crops mode, true boxes with the system's own measuring, is not built.)
+
+Films can be shown with nothing told, with true boxes, or with true boxes and tracks
+(`vcb run identity-films --told boxes|tracks`). The three together say where a system
+that sees goes wrong: finding things, following them, or knowing them.
 
 ## How a test is made here
 
@@ -115,8 +118,9 @@ system that passes a later one and fails an earlier one is worth a second look.
 | 11 | What is it doing to that? | B13 | in, on, behind, hits | not built |
 
 Each level is to be taken three ways where it can be: on vectors (memory and deciding
-alone), on films made by a script (the whole system), and on real video. Their numbers are
-not mixed.
+alone), on films made by a script (the whole system; with nothing told, with true boxes,
+or with true boxes and tracks, which says whether a miss is in finding, following or
+knowing), and on real video. Their numbers are not mixed.
 
 **Infants answer by looking.** They cannot be asked; they look longer at what surprises
 them. A system may give its surprise at each thing shown (a number, in
@@ -141,15 +145,16 @@ look-alikes and strangers. Five numbers:
 
 A detector trained once can be given no name and keeps nothing of a particular thing; it
 is a floor here by what it is, not by how good it is. Not built: it needs B14's way of
-telling, and real things.
+way of saying a word, and real things.
 
 ## B14, set out
 
-**What is missing first.** A test can show a system things; it cannot tell it anything. So:
-a stimulus may carry `told` (a word said while the thing is shown: a name, a kind, or what
+**What is missing first.** A test can show a system things, and tell it where they are; it
+cannot say a word to it. So:
+a stimulus may carry `said` (a word said while the thing is shown: a name, a kind, or what
 follows from it, such as "stop"), and a response may carry `says` (what the system has to
 say of the thing shown: its name, or what it expects to follow) with the same statuses as
-now. A system that is not taught says `unsupported` and is left out, as with any kind of
+now. (`told` is taken: it names what a test tells a system of boxes and tracks.) A system that is not taught says `unsupported` and is left out, as with any kind of
 test it does not take. This is a proposal; nothing in `vcb/core.py` is changed by it yet.
 
 **Names** (level 8).

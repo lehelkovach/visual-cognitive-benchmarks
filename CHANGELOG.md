@@ -1,12 +1,24 @@
 # Changelog
 
-## Documents only (2026-12-31), after 0.4.0
+## Documents only (2026-12-31), after 0.5.0
 
 - `docs/BENCHMARKS.md`: a fourteenth family, words and taught association (B14), with its
-  trials, floors and the change to the interface it needs, set out and not built; how a
-  test is made here (seven rules, and what "passes" means); the order of the tests as an
-  infant's, in eleven levels; surprise as an answer; one film and five numbers.
+  trials, floors and the change to the interface it needs (`said`, `says`), set out and not
+  built; how a test is made here (seven rules, and what "passes" means); the order of the
+  tests as an infant's, in eleven levels; surprise as an answer; one film and five numbers.
 - `docs/ROADMAP.md`: the same, under what is not done and what is next. No code is changed.
+
+## 0.5.0 (2026-12-31)
+
+- Films can be shown three ways, to find where a system that sees goes wrong: the pictures
+  alone; the pictures and where each thing is (`--told boxes`); the pictures, where each
+  thing is, and which box is which thing while it stays in view (`--told tracks`). A track
+  ends when its thing is wholly out of sight and it comes back on a new one, so what is
+  told never says who a thing is. A picture stimulus carries them as `boxes`. Rows say
+  what was told (`told`).
+- `films.run(..., records=[])` keeps what a system made of each thing, picture by picture:
+  the tokens of its boxes over it. From that: how soon a thing is given a place, how many
+  boxes lie on it, and whether it keeps one token while it stays in view.
 
 ## 0.4.0 (2026-12-31)
 
