@@ -83,6 +83,9 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--system", required=True, help="a baseline, or module:attribute")
     run.add_argument("--seeds", type=int)
     run.add_argument("--first-seed", type=int, default=0)
+    run.add_argument("--told", choices=("boxes", "tracks"),
+                     help="films: also tell the system where things are, or which is which "
+                          "while each stays in view")
     run.add_argument("--bar", type=float, help="legacy: the system's own bar")
     run.add_argument("--child-zip", type=Path)
     run.add_argument("--video-dir", type=Path)
@@ -137,8 +140,9 @@ def main(argv: list[str] | None = None) -> int:
             rows = test.score(system.name, test.run(system, args.seeds or 100, args.first_seed))
         else:
             from vcb import films
-            rows = identity.score(system.name,
-                                  films.run(system, args.seeds or 1, args.first_seed), "pixels")
+            rows = identity.score(
+                system.name, films.run(system, args.seeds or 1, args.first_seed, args.told),
+                "pixels", told=(f"true {args.told}",) if args.told else ())
         print(table(rows, [system.name]))
         if args.out:
             results.write(args.out, rows)

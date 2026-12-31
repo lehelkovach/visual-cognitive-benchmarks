@@ -62,4 +62,7 @@ faults, which the newer tests are built to avoid:
 | person | the films and a sheet | the reference |
 
 A result always says its mode. A system told true boxes or true tracks is said to be.
-(A crops mode, true boxes with the system's own measuring, is not built.)
+
+Films can be shown with nothing told, with true boxes, or with true boxes and tracks
+(`vcb run identity-films --told boxes|tracks`). The three together say where a system
+that sees goes wrong: finding things, following them, or knowing them.

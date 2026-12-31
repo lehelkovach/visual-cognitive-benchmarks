@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "visual-cognitive-benchmarks"
-version = "0.4.0"
+version = "0.5.0"
 description = "Tests of visual cognition that any system, or a person, can take; scored the same way"
 requires-python = ">=3.11"
 license = {text = "MIT"}

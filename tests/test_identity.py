@@ -175,3 +175,41 @@ def test_version_2_draws_likeness_and_change_and_no_bar_is_lucky(capsys) -> None
     assert main(["compare", "--test", "2", "--systems", "nearest,bayes", "--seeds", "4"]) == 0
     assert "about the most the look alone allows" in capsys.readouterr().out
     assert main(["run", "identity2", "--system", "nearest", "--seeds", "2"]) == 0
+
+
+def test_a_film_can_be_shown_with_its_boxes_or_its_tracks_and_what_is_made_of_it_is_kept() -> None:
+    pytest.importorskip("cv2")
+    from vcb import films
+    from vcb.core import Response
+
+    class Believes:
+        """Gives every told box the token of its track; with boxes alone, one token to all."""
+        name, capabilities = "believes", frozenset({"perception"})
+
+        def reset(self, seed: int = 0, **options) -> None:
+            self.seen = []
+
+        def observe(self, stimulus):
+            self.seen.append(stimulus.boxes)
+            return Response(extra={"things": [{"box": list(box), "token": track or "one"}
+                                              for box, track in stimulus.boxes]})
+
+    hide = next(t for t in films.trials(1) if (t["who"], t["path"], t["alike"])
+                == ("same", "occluded", False))
+    system, record = Believes(), {}
+    alone = films.watch(system, hide, record={})
+    assert not any(system.seen) and alone.answer == "different"     # told nothing: no boxes
+    boxes = films.watch(system, hide, told="boxes", record=record)
+    assert boxes.answer == "same" and all(track is None for b in system.seen for _, track in b)
+    assert {tokens[0] for _, tokens in record["a"]} == {"one"}
+    record = {}
+    tracks = films.watch(system, hide, told="tracks", record=record)
+    names = [track for b in system.seen for _, track in b]
+    assert names[0] == "a1" and names[-1] == "a2"        # a new track after being out of sight
+    assert tracks.answer == "different"                  # so the tracks do not say who it is
+    assert [tokens for _, tokens in record["a"]][0] == ["a1"]
+    kept: list = []
+    got = films.run(system, 1, told="tracks", records=kept)
+    assert len(kept) == 26 and len(got["asked"]) == 24 and "things" in kept[0]
+    rows = identity.score("b", got, "pixels", told=("true tracks",))
+    assert all(r["told"] == ["true tracks"] for r in rows)
