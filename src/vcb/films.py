@@ -16,6 +16,7 @@ that cannot be told the other is exactly alike.
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -152,14 +153,23 @@ def _overlap(a: list[float], b: list[float]) -> float:
 TOLD = (None, "boxes", "tracks")
 
 
+def _mark(seed: int, name: str, part: int) -> str:
+    """A track's name: another for each time a thing is in view, with nothing in it of which
+    thing that is."""
+    return hashlib.blake2s(f"{seed} {name} {part}".encode(), digest_size=6).hexdigest()
+
+
 def watch(system: System, t: dict[str, Any], step: int = 1, last: int = 12,
           told: str | None = None, record: dict[str, Any] | None = None) -> Trial:
     """A system that sees takes one trial from its pictures. With ``told`` None it is given
     the pictures alone; with "boxes", also where each thing is in each picture; with
     "tracks", also which box is which thing while that thing stays in view (never across a
-    time wholly out of sight). The truth is otherwise used only to read off which of its
-    things is the one asked about. Its token for the first thing is the one it gave it most
-    while that was alone in view; its answer is whether the thing at the end has that token.
+    time wholly out of sight: what comes back is on a new track, whose name says nothing of
+    which thing it was). They are told in every picture, left to right; an empty tuple is a
+    picture with nothing in view, and None is not being told. The truth is otherwise used
+    only to read off which of its things is the one asked about. Its token for the first
+    thing is the one it gave it most while that was alone in view; its answer is whether the
+    thing at the end has that token.
 
     ``record``, if given, is filled with what the system made of each thing, picture by
     picture: for each thing's name, a list of (picture, the tokens of its boxes over it)."""
@@ -181,8 +191,10 @@ def watch(system: System, t: dict[str, Any], step: int = 1, last: int = 12,
                 part[x["name"]] = part.get(x["name"], 0) + 1
                 hidden.discard(x["name"])
             boxes.append((tuple(float(v) for v in x["box"]),
-                          f"{x['name']}{part[x['name']]}" if told == "tracks" else None))
-        got = system.observe(Stimulus("picture", image, boxes=tuple(boxes) if told else ()))
+                          _mark(t["seed"], x["name"], part[x["name"]]) if told == "tracks"
+                          else None))
+        got = system.observe(Stimulus("picture", image,
+                                      boxes=tuple(sorted(boxes)) if told else None))
         if got.status == "unsupported":
             raise ValueError(f"{system.name} does not take tests on pictures")
         things = got.extra.get("things", [])

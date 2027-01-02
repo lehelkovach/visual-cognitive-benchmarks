@@ -37,8 +37,9 @@ class Stimulus:
     # With a picture, if the test tells them: where things are, as (box, track) pairs. The
     # track is None if only the boxes are told. A track lasts while its thing is in view;
     # after it has been wholly out of sight it comes back on a new track, so that what is
-    # told never says which thing it is.
-    boxes: tuple[tuple[tuple[float, ...], Hashable | None], ...] = ()
+    # told never says which thing it is. None: not told. An empty tuple: told, and nothing
+    # is in view.
+    boxes: tuple[tuple[tuple[float, ...], Hashable | None], ...] | None = None
 
 
 @dataclass(frozen=True)

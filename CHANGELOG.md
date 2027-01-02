@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.1 (2027-01-02)
+
+- **Corrected: the tracks told with films gave away who was who.** They were named after the
+  true thing (`a1`, then `a2` after it was hidden), so a system that read the first letter,
+  and never looked at a picture, got 24 of 24 films right and was sure where nothing can be
+  told. A track's name now says nothing, and boxes are told left to right and not in the
+  order of the things. A system that only asks whether two tracks are the same one is given
+  what it was given before.
+- **A picture with nothing in view now says so** when boxes or tracks are told: `boxes` is an
+  empty tuple. It is `None`, no longer empty, when nothing is told, so that an adapter can
+  tell the two apart.
+- Both were found in a review by another system.
+
 ## Documents only (2026-12-31), after 0.5.0
 
 - `docs/BENCHMARKS.md`: a fourteenth family, words and taught association (B14), with its

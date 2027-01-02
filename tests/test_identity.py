@@ -192,24 +192,53 @@ def test_a_film_can_be_shown_with_its_boxes_or_its_tracks_and_what_is_made_of_it
         def observe(self, stimulus):
             self.seen.append(stimulus.boxes)
             return Response(extra={"things": [{"box": list(box), "token": track or "one"}
-                                              for box, track in stimulus.boxes]})
+                                              for box, track in stimulus.boxes or ()]})
 
     hide = next(t for t in films.trials(1) if (t["who"], t["path"], t["alike"])
                 == ("same", "occluded", False))
     system, record = Believes(), {}
     alone = films.watch(system, hide, record={})
-    assert not any(system.seen) and alone.answer == "different"     # told nothing: no boxes
+    assert set(system.seen) == {None} and alone.answer == "different"       # told nothing
     boxes = films.watch(system, hide, told="boxes", record=record)
     assert boxes.answer == "same" and all(track is None for b in system.seen for _, track in b)
     assert {tokens[0] for _, tokens in record["a"]} == {"one"}
+    assert () in system.seen and None not in system.seen      # told that nothing is in view
     record = {}
     tracks = films.watch(system, hide, told="tracks", record=record)
     names = [track for b in system.seen for _, track in b]
-    assert names[0] == "a1" and names[-1] == "a2"        # a new track after being out of sight
+    assert len(set(names)) == 2 and names[0] != names[-1]     # a new track after being hidden
     assert tracks.answer == "different"                  # so the tracks do not say who it is
-    assert [tokens for _, tokens in record["a"]][0] == ["a1"]
+    assert [tokens for _, tokens in record["a"]][0] == [names[0]]
     kept: list = []
     got = films.run(system, 1, told="tracks", records=kept)
     assert len(kept) == 26 and len(got["asked"]) == 24 and "things" in kept[0]
     rows = identity.score("b", got, "pixels", told=("true tracks",))
     assert all(r["told"] == ["true tracks"] for r in rows)
+
+
+def test_what_is_told_with_a_film_does_not_say_who_is_who() -> None:
+    """Three that look at no picture, only at what is told: the first letter of a track's name,
+    its place among the boxes, and whether anything was ever out of sight."""
+    pytest.importorskip("cv2")
+    from vcb import films
+    from vcb.core import Response
+
+    class Reads:
+        name, capabilities = "reads", frozenset({"perception"})
+
+        def __init__(self, how) -> None:
+            self.how = how
+
+        def reset(self, seed: int = 0, **options) -> None:
+            pass
+
+        def observe(self, stimulus):
+            return Response(extra={"things": [{"box": list(box), "token": self.how(i, track)}
+                                              for i, (box, track) in enumerate(stimulus.boxes)]})
+
+    for how in (lambda i, track: track[0], lambda i, track: i):
+        got = films.run(Reads(how), 1, told="tracks")
+        hidden = [t for t in got["asked"] if t.path == "occluded"]
+        assert len(hidden) == 12
+        assert sum(t.answer == t.who for t in hidden) <= 8         # 6 is one answer to all
+        assert len({t.answer for t in got["cannot"]}) == 1         # no telling them apart
