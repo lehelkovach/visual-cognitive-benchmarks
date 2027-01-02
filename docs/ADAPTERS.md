@@ -31,7 +31,9 @@ class Mine:
 
 With a picture, `boxes` may tell where things are: `(box, track)` pairs, the track `None`
 if only boxes are told. A track lasts while its thing is in view and is never carried
-across a time wholly out of sight.
+across a time wholly out of sight; its name says nothing of which thing it is. `boxes` is
+`None` if nothing is told, and **an empty tuple if it is told that nothing is in view**: an
+adapter that keeps the last picture's boxes then would see what is hidden.
 
 `track` and `visible` say what a fair tracker would know: which track this thing is on,
 and which tracks are in view at this moment. A system may use them (then it is being told
